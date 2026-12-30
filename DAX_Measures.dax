@@ -1,0 +1,154 @@
+// =============================================================================
+// DAX Measures & Date Table for Sample Superstore (Task 2: Data Storytelling)
+// Verified against Dataset/Sample_Superstore_Cleaned.csv (9,993 rows, 2017–2020)
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// 1. DEDICATED DATE TABLE (Modeling -> New table)
+//    After creating: Table tools -> Mark as date table -> Select [Date]
+//    In Model view: connect Date[Date] (1) ---> (*) Orders[Order Date]
+// -----------------------------------------------------------------------------
+Date =
+ADDCOLUMNS (
+    CALENDAR ( MIN ( Orders[Order Date] ), MAX ( Orders[Order Date] ) ),
+    "Year", YEAR ( [Date] ),
+    "Quarter", "Q" & QUARTER ( [Date] ),
+    "Month Number", MONTH ( [Date] ),
+    "Month Name", FORMAT ( [Date], "MMM" ),
+    "Month Full", FORMAT ( [Date], "MMMM" ),
+    "Year-Month", FORMAT ( [Date], "YYYY-MM" ),
+    "Day of Week", FORMAT ( [Date], "DDD" ),
+    "Weekday Num", WEEKDAY ( [Date], 2 )
+)
+// Tip: Select [Month Name] -> Column tools -> Sort by column -> [Month Number]
+
+
+// -----------------------------------------------------------------------------
+// 2. CORE KPI MEASURES (Store inside an empty "_Measures" table)
+//    Create via: Home -> Enter Data -> Name table "_Measures" -> Load
+// -----------------------------------------------------------------------------
+
+// Expected overall value: $2,296,919.49  | Format: Currency ($#,##0.00 or $#,##0)
+Total Sales =
+SUM ( Orders[Sales] )
+
+// Expected overall value: $286,409.08  | Format: Currency ($#,##0.00 or $#,##0)
+Total Profit =
+SUM ( Orders[Profit] )
+
+// Expected overall value: 5,009  | Format: Whole Number (#,##0)
+// Note: We use DISTINCTCOUNT because one order can contain multiple product rows.
+Total Orders =
+DISTINCTCOUNT ( Orders[Order ID] )
+
+// Expected overall value: 37,871  | Format: Whole Number (#,##0)
+Total Quantity =
+SUM ( Orders[Quantity] )
+
+// Expected overall value: 793  | Format: Whole Number (#,##0)
+Total Customers =
+DISTINCTCOUNT ( Orders[Customer ID] )
+
+// Expected overall value: 12.47%  | Format: Percentage (0.00%)
+// Note: DIVIDE safely prevents divide-by-zero errors.
+Profit Margin % =
+DIVIDE ( [Total Profit], [Total Sales], 0 )
+
+// Expected overall value: $458.56  | Format: Currency ($#,##0.00)
+Average Order Value =
+DIVIDE ( [Total Sales], [Total Orders], 0 )
+
+// Expected overall value: $57.18  | Format: Currency ($#,##0.00)
+Avg Profit per Order =
+DIVIDE ( [Total Profit], [Total Orders], 0 )
+
+// Expected overall value: 7.56  | Format: Decimal (0.00)
+Avg Qty per Order =
+DIVIDE ( [Total Quantity], [Total Orders], 0 )
+
+// Expected overall value: 15.62%  | Format: Percentage (0.00%)
+Avg Discount % =
+AVERAGE ( Orders[Discount] )
+
+// Expected overall value: 3.96 days  | Format: Decimal (0.00)
+Avg Ship Days =
+AVERAGE ( Orders[Ship Days] )
+
+
+// -----------------------------------------------------------------------------
+// 3. PROFITABILITY & LOSS DIAGNOSTICS (The Core Story!)
+// -----------------------------------------------------------------------------
+
+// Expected overall value: 1,870  | Format: Whole Number (#,##0)
+Loss Lines =
+CALCULATE ( COUNTROWS ( Orders ), Orders[Profit] < 0 )
+
+// Expected overall value: 18.71%  | Format: Percentage (0.00%)
+Loss Line Rate % =
+DIVIDE ( [Loss Lines], COUNTROWS ( Orders ), 0 )
+
+// Expected overall value: -$156,119.23  | Format: Currency ($#,##0)
+Gross Loss Amount =
+CALCULATE ( [Total Profit], Orders[Profit] < 0 )
+
+// Expected overall value: $442,528.31  | Format: Currency ($#,##0)
+Gross Positive Profit =
+CALCULATE ( [Total Profit], Orders[Profit] > 0 )
+
+// Expected overall value: 35.28%  | Profit wiped out by loss-making lines
+Profit Eroded by Losses % =
+DIVIDE ( ABS ( [Gross Loss Amount] ), [Gross Positive Profit], 0 )
+
+
+// -----------------------------------------------------------------------------
+// 4. TIME INTELLIGENCE (Requires active relationship Date[Date] -> Orders[Order Date])
+// -----------------------------------------------------------------------------
+
+Sales PY =
+CALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+
+// Expected 2018: -2.78% | 2019: +29.47% | 2020: +20.36%
+Sales YoY % =
+VAR CurrentSales = [Total Sales]
+VAR PriorSales = [Sales PY]
+RETURN
+    DIVIDE ( CurrentSales - PriorSales, PriorSales )
+
+Profit PY =
+CALCULATE ( [Total Profit], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+
+// Expected 2018: +24.34% | 2019: +32.74% | 2020: +14.24%
+Profit YoY % =
+VAR CurrentProfit = [Total Profit]
+VAR PriorProfit = [Profit PY]
+RETURN
+    DIVIDE ( CurrentProfit - PriorProfit, PriorProfit )
+
+
+// -----------------------------------------------------------------------------
+// 5. CUSTOMER RETENTION & INTERACTIVE CONDITIONAL FORMATTING
+// -----------------------------------------------------------------------------
+
+// Expected overall value: 781  | Customers placing more than 1 distinct order
+Repeat Customers =
+COUNTROWS (
+    FILTER (
+        VALUES ( Orders[Customer ID] ),
+        [Total Orders] > 1
+    )
+)
+
+// Expected overall value: 98.49%
+Repeat Customer % =
+DIVIDE ( [Repeat Customers], [Total Customers], 0 )
+
+// Use this measure in Conditional Formatting (Format style: Field value)
+// so negative-profit bars turn Coral Red and positive bars turn Deep Teal!
+Profit Color =
+IF ( [Total Profit] >= 0, "#0D9488", "#DC2626" )
+
+// Dynamic executive subtitle based on active slicer selections
+Executive Subtitle =
+"Showing " & FORMAT ( [Total Orders], "#,##0" ) & " orders | " &
+FORMAT ( [Profit Margin %], "0.0%" ) & " margin | " &
+FORMAT ( [Loss Line Rate %], "0.0%" ) & " of line items are unprofitable"

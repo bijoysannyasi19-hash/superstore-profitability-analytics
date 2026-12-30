@@ -1,0 +1,103 @@
+{
+  "name": "Superstore Executive Analytics Theme",
+  "dataColors": [
+    "#1E3A5F",
+    "#0D9488",
+    "#F59E0B",
+    "#DC2626",
+    "#3B82F6",
+    "#64748B",
+    "#0F766E",
+    "#94A3B8"
+  ],
+  "background": "#F8FAFC",
+  "foreground": "#0F172A",
+  "tableAccent": "#0D9488",
+  "good": "#0D9488",
+  "neutral": "#F59E0B",
+  "bad": "#DC2626",
+  "maximum": "#0D9488",
+  "center": "#F1F5F9",
+  "minimum": "#DC2626",
+  "textClasses": {
+    "title": {
+      "fontSize": 13,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0F172A"
+    },
+    "callout": {
+      "fontSize": 24,
+      "fontFace": "Segoe UI Bold",
+      "color": "#1E3A5F"
+    },
+    "header": {
+      "fontSize": 10,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#334155"
+    },
+    "label": {
+      "fontSize": 9,
+      "fontFace": "Segoe UI",
+      "color": "#475569"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#FFFFFF" } },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#E2E8F0" } },
+            "radius": 8
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": true,
+            "preset": "Outer",
+            "color": { "solid": { "color": "#0F172A" } },
+            "transparency": 94
+          }
+        ],
+        "visualHeader": [
+          {
+            "show": true,
+            "transparency": 40
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#F1F5F9" } },
+            "transparency": 0
+          }
+        ]
+      }
+    },
+    "card": {
+      "*": {
+        "categoryLabels": [
+          {
+            "color": { "solid": { "color": "#64748B" } },
+            "fontSize": 9
+          }
+        ],
+        "labels": [
+          {
+            "color": { "solid": { "color": "#1E3A5F" } },
+            "fontSize": 22
+          }
+        ]
+      }
+    }
+  }
+}
