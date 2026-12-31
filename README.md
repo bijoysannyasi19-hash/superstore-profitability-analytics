@@ -1,4 +1,4 @@
-# Task 2: Data Visualization and Storytelling — Superstore Sales Analysis
+# Data Visualization and Storytelling — Superstore Sales Analysis
 
 A portfolio-grade Data Visualization and Storytelling project completed for the **DataX Labs — Data Analyst Internship (Task 2)**.
 
